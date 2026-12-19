@@ -1,6 +1,6 @@
 # 🛡 PhishGuard – Sistem Deteksi URL Phishing
 
-Sistem deteksi URL phishing berbasis **Hybrid AI** (Machine Learning + Rule-based Heuristic + Threat Intelligence) dengan Explainable AI (**SHAP**), dibangun untuk tugas UAS mata kuliah **Cyber Security**.
+Sistem deteksi URL phishing berbasis **Hybrid AI** (Machine Learning + Rule-based Heuristic + Threat Intelligence) dengan Explainable AI (**SHAP**), dibangun untuk tugas Ujian Akhir Semester mata kuliah **Cyber Security**.
 
 ---
 
@@ -64,6 +64,7 @@ Pastikan virtual environment sudah aktif dan `frontend/dist` sudah ter-build:
 ```
 
 Buka di browser:
+
 - **Aplikasi Web:** `http://localhost:8000`
 - **Swagger API Docs:** `http://localhost:8000/docs`
 
@@ -101,11 +102,11 @@ docker compose up --build
 
 ## Ringkasan Performa Model (Test Set – 77.778 URL)
 
-| Algoritma | Accuracy | Precision | Recall | F1-Score | ROC-AUC |
-|---|---:|---:|---:|---:|---:|
-| Logistic Regression | 73.56% | 63.33% | 62.96% | 63.15% | 77.64% |
-| Random Forest | 84.61% | 79.75% | 76.71% | 78.20% | 90.67% |
-| XGBoost | 84.47% | 79.69% | 76.26% | 77.94% | 90.74% |
+| Algoritma               |   Accuracy |  Precision |     Recall |   F1-Score |    ROC-AUC |
+| ----------------------- | ---------: | ---------: | ---------: | ---------: | ---------: |
+| Logistic Regression     |     73.56% |     63.33% |     62.96% |     63.15% |     77.64% |
+| Random Forest           |     84.61% |     79.75% |     76.71% |     78.20% |     90.67% |
+| XGBoost                 |     84.47% |     79.69% |     76.26% |     77.94% |     90.74% |
 | **LightGBM (Terpilih)** | **84.69%** | **80.05%** | **76.53%** | **78.25%** | **90.96%** |
 
-*(5-Fold Cross-Validation LightGBM: Accuracy 83.93% ± 0.18%, F1 76.93% ± 0.27%, ROC-AUC 89.96% ± 0.13%.)*
+_(5-Fold Cross-Validation LightGBM: Accuracy 83.93% ± 0.18%, F1 76.93% ± 0.27%, ROC-AUC 89.96% ± 0.13%.)_
