@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/labelbadge.tsx","./src/components/resultcard.tsx","./src/components/riskgauge.tsx","./src/lib/api.ts","./src/pages/batchpage.tsx","./src/pages/dashboardpage.tsx","./src/pages/historypage.tsx","./src/pages/modelinfopage.tsx","./src/pages/scanpage.tsx"],"version":"5.9.3"}
