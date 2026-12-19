@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "PhishGuard – URL Phishing Detector",
+  "version": "1.0.0",
+  "description": "Deteksi situs phishing secara real-time menggunakan PhishGuard AI API.",
+  "permissions": ["activeTab", "tabs", "storage"],
+  "host_permissions": ["http://localhost:8000/*", "http://127.0.0.1:8000/*"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "PhishGuard"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}

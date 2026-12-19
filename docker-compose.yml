@@ -1,0 +1,11 @@
+services:
+  phishguard:
+    build: .
+    container_name: phishguard
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./backend/phishguard.db:/app/backend/phishguard.db
+    restart: unless-stopped
