@@ -1,0 +1,28 @@
+# ---- Core ML ----
+numpy
+pandas
+scikit-learn
+xgboost
+lightgbm
+shap
+joblib
+tldextract
+matplotlib
+seaborn
+
+# ---- Backend ----
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+sqlalchemy
+python-multipart
+httpx
+python-whois
+dnspython
+python-dotenv
+
+# ---- Dev / Notebook / Test ----
+pytest
+jupyter
+nbconvert

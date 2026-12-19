@@ -1,0 +1,9 @@
+{
+  "total_urls": 518516,
+  "legitimate": 331938,
+  "phishing": 186578,
+  "median_len_legit": 32.0,
+  "median_len_phish": 34.0,
+  "mean_len_legit": 45.4,
+  "mean_len_phish": 45.4
+}
