@@ -4,6 +4,12 @@
 **Tugas:** Opsi 2 – Pembuatan Sistem Deteksi URL Phishing  
 **Repository GitHub:** https://github.com/mhmmdfrhnamn/phising_detector  
 
+**Anggota Kelompok:**
+1. Muhammad Farhan Amien (2023020100042)
+2. M Erico Febriyan (2023020100055)
+3. Ach. Dani (2023020100074)
+4. Rafendi (2023020100014)
+
 ---
 
 ## 1. Ringkasan Proyek
