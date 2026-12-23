@@ -1,6 +1,6 @@
 # Laporan Progres Pengerjaan – PhishGuard
 
-**Mata Kuliah:** Cyber Security (Tugas UAS – Opsi 2: Phishing URL Detector)  
+**Mata Kuliah:** Cyber Security (Tugas UAS – Opsi 2: Pendeteksi Link Phishing)  
 **Periode Pengerjaan:** 19 – 23 Desember 2026  
 **Repository:** https://github.com/mhmmdfrhnamn/phising_detector  
 
@@ -8,26 +8,26 @@
 
 ## Ringkasan Progres per Tahap
 
-| Tahap | Tanggal | Kegiatan Utama | Hasil / Output | Status |
+| Tahap | Tanggal | Kegiatan Utama | Hasil | Status |
 |---|---|---|---|---|
-| 1 | 19 Des | Perancangan arsitektur & setup proyek | Blueprint hybrid 3 lapis, struktur folder, Git, Python venv | ✅ Selesai |
-| 2 | 19 Des | Pengumpulan dataset & EDA | 518.516 URL unik (`PhiUSIIL` + `malicious_phish.csv`), 4 grafik EDA | ✅ Selesai |
-| 3 | 19 Des | Ekstraksi fitur URL & pengujian | 44 fitur URL offline (`features.py`) + 9 unit test lulus | ✅ Selesai |
-| 4 | 19 Des | Training & evaluasi 4 model ML | LightGBM terbaik (Accuracy 84,69%, ROC-AUC 90,96%), 4 grafik evaluasi | ✅ Selesai |
-| 5 | 19 Des | Backend FastAPI & database | Hybrid engine (ML + SHAP + 16 Rules + DNS/WHOIS/SSL), SQLite, 9 endpoint | ✅ Selesai |
-| 6 | 19 Des | Frontend React, Extension & Docker | 5 halaman web, Chrome Extension MV3, Dockerfile, 13/13 pytest lulus | ✅ Selesai |
-| 7 | 23 Des | Penyempurnaan UI/UX, Logo & Deploy | Tema minimalis terang, logo kustom, bahasa ramah awam, optimasi Docker | ✅ Selesai |
+| 1 | 19 Des | Perancangan sistem & persiapan proyek | Rancangan deteksi 3 lapis, struktur folder, Git, dan lingkungan Python | ✅ Selesai |
+| 2 | 19 Des | Pengumpulan & pembersihan data | 518.516 contoh link unik (gabungan 2 dataset) + grafik sebaran data | ✅ Selesai |
+| 3 | 19 Des | Pembuatan ekstraktor ciri link | 44 ciri alamat link yang dicek otomatis + 9 pengujian lulus | ✅ Selesai |
+| 4 | 19 Des | Pelatihan & perbandingan 4 model AI | LightGBM terbaik (akurasi 84,69%, ROC-AUC 90,96%) + grafik hasil | ✅ Selesai |
+| 5 | 19 Des | Pembuatan server & database | Mesin deteksi 3 lapis, penyimpanan riwayat (SQLite), dan layanan API | ✅ Selesai |
+| 6 | 19 Des | Pembuatan web, ekstensi Chrome & Docker | 5 halaman web, ekstensi browser Chrome, dan 13/13 pengujian lulus | ✅ Selesai |
+| 7 | 23 Des | Penyempurnaan tampilan, logo & demo | Tampilan minimalis terang, logo PhishGuard, bahasa ramah pengguna, siap demo | ✅ Selesai |
 
 ---
 
-## Poin Penting & Solusi Kendala
+## Kendala Utama & Cara Mengatasinya
 
-1. **Mitigasi Data Leakage pada Dataset:**
-   - *Kendala:* 100% URL aman di PhiUSIIL berbentuk homepage (`https://www.<domain>`), berisiko membuat model menuduh semua link ber-path sebagai phishing.
-   - *Solusi:* Menggabungkan dengan dataset Kaggle `malicious_phish.csv` (total 518.516 URL unik), menormalisasi `www.` & scheme, serta memindahkan cek HTTPS ke lapisan rule.
-2. **Transparansi Keputusan & Kemudahan Pengguna Awam:**
-   - *Kendala:* Output ML murni bersifat *black-box* dan istilah teknis (SHAP, WHOIS, SSL, Tranco) sulit dipahami pengguna umum.
-   - *Solusi:* Menampilkan alasan risiko per URL (TreeSHAP + aturan keamanan), kotak saran tindakan, serta menyederhanakan bahasa dan tampilan menjadi tema minimalis terang dengan logo kustom PhishGuard.
-3. **Kesiapan Pengujian & Demo:**
-   - Seluruh **13 pengujian otomatis (`pytest`)** lulus (9 unit test fitur + 4 integration test API).
-   - Aplikasi siap dijalankan lokal, via Docker (`Dockerfile` & `requirements-prod.txt`), maupun diakses online saat demo menggunakan Cloudflare Tunnel.
+1. **Ketimpangan pola pada data awal:**
+   - *Masalah:* Pada dataset pertama (PhiUSIIL), seluruh link aman selalu berbentuk halaman depan (`https://www.nama-situs.com`). Jika langsung dipakai, AI bisa salah menuduh link asli yang panjang sebagai penipuan.
+   - *Solusi:* Menggabungkan data dengan dataset kedua dari Kaggle (total 518.516 link unik) dan menyeragamkan format awalan link agar AI belajar dari pola yang benar.
+2. **Hasil AI yang sulit dipahami orang awam:**
+   - *Masalah:* Sistem pendeteksi biasa hanya menampilkan tulisan "Aman" atau "Bahaya" tanpa alasan, serta banyak memakai istilah teknis.
+   - *Solusi:* Menampilkan alasan penilaian untuk setiap link, menambahkan saran tindakan yang jelas, menyederhanakan bahasa antarmuka, dan membuat tampilan bersih beserta logo khusus PhishGuard.
+3. **Pengujian & kesiapan demo:**
+   - Seluruh **13 pengujian otomatis** berjalan tanpa error.
+   - Aplikasi dapat dijalankan langsung di komputer, melalui Docker, maupun dibagikan secara online saat demo.

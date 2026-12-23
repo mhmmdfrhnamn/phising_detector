@@ -1,105 +1,109 @@
 # LAPORAN AKHIR TUGAS UAS CYBER SECURITY
 
-## PhishGuard: Sistem Deteksi URL Phishing Berbasis Hybrid Machine Learning, Heuristic Rules, dan Explainable AI
+## PhishGuard: Aplikasi Pendeteksi Link Phishing dengan Kecerdasan Buatan dan Penjelasan Alasan
 
 ---
 
 ## BAB I – PENDAHULUAN
 
 ### 1.1 Latar Belakang
-*Phishing* merupakan salah satu ancaman siber paling umum yang memanfaatkan tautan palsu untuk mencuri data sensitif pengguna. Pertahanan berbasis daftar hitam (*blacklist*) sering terlambat mendeteksi domain phishing baru (*zero-day phishing*). Oleh karena itu, dibangun **PhishGuard**, sebuah sistem deteksi URL phishing berbasis **Machine Learning** yang diperkuat aturan keamanan (*heuristic rules*) dan pengecekan jaringan (*threat intelligence*).
+Penipuan melalui tautan palsu (*phishing*) masih menjadi salah satu ancaman keamanan siber yang paling sering menjebak pengguna internet. Cara tradisional yang hanya mengandalkan daftar situs terlarang sering terlambat, karena pelaku penipuan sangat cepat membuat alamat situs baru.
+
+Untuk mengatasi hal tersebut, kami membangun **PhishGuard**, sebuah aplikasi web yang memeriksa keamanan sebuah link sebelum diklik. Sistem ini memadukan kecerdasan buatan (*Machine Learning*), aturan keamanan dasar, serta pemeriksaan informasi situs, lalu menjelaskan alasannya dengan bahasa yang mudah dipahami.
 
 ### 1.2 Tujuan & Pengembangan dari Referensi
-Mengikuti alur dasar referensi (*input URL → ekstraksi fitur → model ML → hasil*), sistem ini dikembangkan agar lebih realistis dan siap pakai melalui:
-- Dataset gabungan skala besar (**518.516 URL unik**) dengan mitigasi *data leakage*.
-- Perbandingan **4 algoritma ML** + 5-Fold Cross-Validation.
-- Deteksi **3 lapis** (*Defense-in-Depth*): ML + 16 aturan keamanan + DNS/WHOIS/SSL.
-- Penjelasan alasan deteksi (**SHAP**) dengan antarmuka minimalis yang mudah dipahami pengguna awam.
+Mengikuti alur dasar dari video referensi (pengguna memasukkan link → sistem memeriksa → hasil ditampilkan), kami mengembangkan beberapa hal penting:
+- Menggunakan gabungan 2 dataset besar (**518.516 link unik**) yang sudah dibersihkan agar tidak bias.
+- Membandingkan **4 metode kecerdasan buatan** untuk memilih yang paling akurat dan stabil.
+- Menggunakan **3 lapis pemeriksaan** agar hasil lebih dapat diandalkan.
+- Menyediakan alasan di balik setiap hasil penilaian serta tampilan yang ramah untuk pengguna awam.
 
 ---
 
-## BAB II – METODOLOGI & ARSITEKTUR SISTEM
+## BAB II – CARA KERJA & RANCANGAN SISTEM
 
-### 2.1 Dataset & Mitigasi Data Leakage
-Sistem menggabungkan **PhiUSIIL Phishing URL Dataset (UCI, 2024)** dan **Malicious URLs Dataset (Kaggle)** karena seluruh URL aman pada PhiUSIIL berbentuk homepage (`https://www.<domain>`). Setelah pembersihan duplikat dan konflik label, diperoleh **518.516 URL unik** (331.938 aman; 186.578 phishing), dibagi menjadi **70% train (362.961)**, **15% validasi (77.777)**, dan **15% test (77.778)**.
+### 2.1 Data Pelatihan
+Sistem dilatih menggunakan gabungan dua kumpulan data publik, yaitu **PhiUSIIL (UCI, 2024)** dan **Malicious URLs (Kaggle)**. Penggabungan ini penting karena pada dataset pertama semua link aman hanya berupa halaman depan (`https://www.`), sehingga perlu dilengkapi dengan contoh link aman yang memiliki alamat halaman lebih panjang.
+
+Setelah duplikat dibersihkan, terkumpul **518.516 link unik** (331.938 link aman dan 186.578 link phishing), lalu dibagi menjadi **70% data latih**, **15% data validasi**, dan **15% data uji**.
 
 ![Distribusi Kelas Dataset](images/eda_class_distribution.png)
 
-![Korelasi Fitur dengan Label Phishing](images/eda_feature_correlation.png)
+![Korelasi Ciri Alamat dengan Link Phishing](images/eda_feature_correlation.png)
 
-### 2.2 Arsitektur Pertahanan 3 Lapis
+### 2.2 Arsitektur Pemeriksaan 3 Lapis
 
 ```mermaid
 flowchart LR
-    U["User (Web / Chrome Extension)"] --> FE["Frontend React + Tailwind"]
-    FE -->|REST API| BE["Backend FastAPI"]
-    BE --> FX["Feature Extractor (44 fitur)"]
-    FX --> ML["Lapisan 1: LightGBM + TreeSHAP"]
-    FX --> RB["Lapisan 2: 16 Heuristic Rules + Tranco 100k"]
-    BE --> TI["Lapisan 3: DNS, WHOIS, SSL, Safe Browsing"]
-    ML --> AG["Risk Scorer (0-100)"]
+    U["Pengguna (Web / Ekstensi Chrome)"] --> FE["Tampilan Web (React)"]
+    FE --> BE["Server Utama (FastAPI)"]
+    BE --> FX["Pembaca 44 Ciri Link"]
+    FX --> ML["Lapis 1: AI (LightGBM + SHAP)"]
+    FX --> RB["Lapis 2: 16 Aturan Keamanan"]
+    BE --> TI["Lapis 3: Cek Info Situs (DNS, Usia, SSL)"]
+    ML --> AG["Penghitung Skor Risiko (0-100)"]
     RB --> AG
     TI --> AG
-    AG --> DB[("SQLite")]
+    AG --> DB[("Database Riwayat")]
 ```
 
-- **Lapisan 1 (Machine Learning):** 43 fitur statis URL (panjang, entropi, subdomain, TLD, kata kunci, jarak Levenshtein ke 50+ brand global & Indonesia) dianalisis tanpa membuka situsnya sehingga aman dari malware.
-- **Lapisan 2 (Heuristic Rules):** mendeteksi IP address, *punycode*, *typosquatting*, penyalahgunaan brand, URL shortener, serta melindungi domain populer (Tranco Top 100k) kecuali platform publik seperti `github.io` / `sites.google.com`.
-- **Lapisan 3 (Threat Intelligence):** memeriksa resolusi DNS, usia domain (WHOIS), validitas SSL, dan opsi Google Safe Browsing.
-- **Skor Risiko Akhir (0–100):** `0–39` **Aman**, `40–69` **Mencurigakan**, `70–100` **Phishing**.
+1. **Lapis 1 – Analisis Kecerdasan Buatan:** membaca 43 ciri teks dari alamat link (panjang link, jumlah titik/tanda hubung, akhiran situs, kata kunci mencurigakan, dan kemiripan nama merek) **tanpa membuka situsnya**, sehingga aman dari virus/malware.
+2. **Lapis 2 – Aturan Keamanan:** 16 aturan untuk menangkap pola penipuan yang jelas, seperti alamat berupa angka IP, nama situs yang meniru merek/bank terkenal (PayPal, Google, BCA, BRI, DANA, dll.), link pemendek, serta daftar 100.000 situs populer dunia (tidak termasuk situs gratisan seperti `github.io` atau `sites.google.com` yang sering disalahgunakan).
+3. **Lapis 3 – Pengecekan Info Situs:** memeriksa apakah situs benar-benar aktif, sudah berapa lama situs berdiri, dan apakah koneksi keamanannya (gembok SSL) valid.
+4. **Hasil Akhir (Skor 0–100):** `0–39` **Aman**, `40–69` **Mencurigakan**, `70–100` **Phishing**, dilengkapi saran tindakan yang jelas.
 
 ---
 
-## BAB III – IMPLEMENTASI
+## BAB III – IMPLEMENTASI APLIKASI
 
-### 3.1 Tech Stack
-- **Machine Learning:** Python 3.14, scikit-learn, XGBoost, LightGBM, SHAP, pandas, tldextract.
-- **Backend:** FastAPI, Uvicorn, SQLAlchemy, SQLite, python-whois, httpx.
-- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, Recharts.
-- **Tambahan:** Chrome Extension (Manifest V3) dan Docker (`Dockerfile`, `docker-compose.yml`).
+### 3.1 Teknologi yang Digunakan
+- **Kecerdasan Buatan & Data:** Python, scikit-learn, XGBoost, LightGBM, SHAP.
+- **Server & Database:** FastAPI, SQLite.
+- **Tampilan Web:** React, TypeScript, Tailwind CSS, Recharts.
+- **Fitur Tambahan:** Ekstensi browser Chrome dan paket Docker.
 
-### 3.2 Fitur Utama Aplikasi
-1. **Cek Link:** pemeriksaan 1 URL dengan gauge risiko, kotak saran singkat, daftar alasan, grafik pola paling berpengaruh (SHAP), dan info situs.
-2. **Cek Banyak Link (Batch CSV):** pemindaian hingga 500 URL sekaligus + export hasil CSV.
-3. **Riwayat & Ringkasan (Dashboard):** riwayat tersimpan di SQLite, grafik tren 14 hari, distribusi status, dan TLD berbahaya.
-4. **Info Sistem & REST API:** tampilan metrik evaluasi model dan dokumentasi Swagger di `/docs`.
-5. **Desain Ramah Pengguna:** tema minimalis terang, logo kustom PhishGuard, dan bahasa non-teknis agar langsung dipahami pengguna awam.
+### 3.2 Fitur Utama
+1. **Cek Link:** memeriksa 1 link dengan indikator risiko, saran singkat, daftar alasan, dan informasi situs.
+2. **Cek Banyak Link:** mengunggah file berisi hingga 500 link sekaligus lalu mengunduh hasilnya.
+3. **Riwayat & Ringkasan:** menyimpan hasil pemeriksaan sebelumnya serta menampilkan grafik statistik.
+4. **Info Sistem & Ekstensi Chrome:** menampilkan hasil pengujian AI di web dan memeriksa situs aktif langsung dari browser Chrome.
+5. **Tampilan Ramah Pengguna:** menggunakan tema minimalis terang, logo khusus PhishGuard, dan bahasa non-teknis agar tidak membingungkan pengguna umum.
 
 ---
 
-## BAB IV – HASIL DAN EVALUASI
+## BAB IV – HASIL DAN PENGUJIAN
 
-### 4.1 Perbandingan 4 Algoritma (Test Set – 77.778 URL)
+### 4.1 Perbandingan 4 Metode AI (Data Uji – 77.778 Link)
 
-| Algoritma | Accuracy | Precision | Recall | F1-Score | ROC-AUC |
+| Metode AI | Ketepatan Total (Accuracy) | Akurasi Peringatan (Precision) | Daya Tangkap Phishing (Recall) | F1-Score | ROC-AUC |
 |---|---:|---:|---:|---:|---:|
 | Logistic Regression | 73.56% | 63.33% | 62.96% | 63.15% | 77.64% |
 | Random Forest | 84.61% | 79.75% | 76.71% | 78.20% | 90.67% |
 | XGBoost | 84.47% | 79.69% | 76.26% | 77.94% | 90.74% |
-| **LightGBM (Terpilih)** | **84.69%** | **80.05%** | **76.53%** | **78.25%** | **90.96%** |
+| **LightGBM (Dipilih)** | **84.69%** | **80.05%** | **76.53%** | **78.25%** | **90.96%** |
 
-**Uji Stabilitas (5-Fold CV LightGBM):** Accuracy **83.93% ± 0.18%**, F1 **76.93% ± 0.27%**, ROC-AUC **89.96% ± 0.13%** (stabil dan tidak *overfitting*).
+Pada uji kestabilan 5 kali lipat (*5-Fold Cross-Validation*), LightGBM mencatat rata-rata akurasi **83,93% (±0,18%)** dan ROC-AUC **89,96% (±0,13%)**, yang menunjukkan performa stabil.
 
-![Perbandingan Algoritma](images/model_comparison.png)
+![Perbandingan 4 Metode AI](images/model_comparison.png)
 
-![Confusion Matrix LightGBM](images/confusion_matrix.png)
+![Ringkasan Tebakan Benar vs Salah (Confusion Matrix)](images/confusion_matrix.png)
 
 ![Kurva ROC](images/roc_curve.png)
 
-### 4.2 Fitur Paling Berpengaruh (SHAP) & Pengujian
-Berdasarkan nilai rata-rata `|SHAP|`, fitur paling dominan adalah `num_subdomains`, `path_length`, `url_length`, `num_hyphens`, `is_suspicious_tld`, dan `entropy_hostname`.
+### 4.2 Ciri Link Paling Berpengaruh & Pengujian Sistem
+Dari analisis pengaruh ciri (SHAP), tanda yang paling banyak membantu membedakan situs asli dan palsu adalah jumlah subdomain, panjang path/link, jumlah tanda hubung, akhiran situs (TLD) mencurigakan, dan keacakan huruf pada nama domain.
 
-![Top 20 Feature Importance SHAP](images/feature_importance.png)
+![12–20 Ciri Alamat Paling Berpengaruh](images/feature_importance.png)
 
-Pengujian otomatis menggunakan `pytest` mencakup 9 unit test ekstraksi fitur dan 4 integration test API, dengan hasil **13/13 lulus**.
+Selain pengujian model AI, dilakukan pula **13 pengujian otomatis** untuk memeriksa fungsi pembacaan ciri link dan layanan server, dan seluruhnya (**13/13**) berhasil lulus.
 
 ---
 
 ## BAB V – KESIMPULAN DAN SARAN
 
-1. **PhishGuard** berhasil dibangun secara *full-stack* dengan deteksi hybrid 3 lapis, antarmuka ramah pengguna, Chrome Extension, dan pengujian otomatis.
-2. **LightGBM** menjadi model terbaik dengan ROC-AUC **90.96%** dan Accuracy **84.69%** pada test set bebas *data leakage*, diperkuat aturan heuristik dan penjelasan SHAP.
-3. **Saran pengembangan:** menambahkan analisis konten halaman (HTML/DOM) secara terisolasi (*sandboxed browser*) dan *retraining* berkala menggunakan feed phishing terbaru.
+1. Aplikasi **PhishGuard** berhasil dibangun lengkap dari pelatihan AI, server, tampilan web ramah pengguna, ekstensi Chrome, hingga pengujian otomatis.
+2. Metode **LightGBM** memberikan hasil terbaik (**ROC-AUC 90,96%**, akurasi **84,69%**) pada data uji yang bersih, dan semakin kuat ketika digabungkan dengan aturan keamanan serta penjelasan alasan.
+3. **Saran pengembangan:** ke depan sistem dapat ditambah pemeriksaan tampilan/isi halaman web secara aman serta pembaruan data latih berkala agar selalu mengikuti modus penipuan terbaru.
 
 ---
 
