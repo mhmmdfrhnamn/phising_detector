@@ -1,6 +1,4 @@
-# Lean runtime dependencies (used by Vercel serverless & production backend)
-numpy>=2.0.0
-lightgbm>=4.5.0
+# Ultra-lean serverless runtime dependencies (Vercel bundle < 35 MB, no numpy/scipy!)
 tldextract>=5.1.0
 fastapi>=0.115.0
 pydantic>=2.9.0
@@ -11,4 +9,3 @@ httpx>=0.27.0
 python-whois>=0.9.4
 dnspython>=2.7.0
 python-dotenv>=1.0.1
-uvicorn[standard]>=0.32.0

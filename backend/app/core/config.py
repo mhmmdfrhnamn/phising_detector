@@ -18,6 +18,7 @@ class Settings(BaseSettings):
 
     app_name: str = "PhishGuard"
     database_url: str = _default_db_url()
+    lite_model_path: Path = ROOT_DIR / "ml" / "models" / "model_lite.json.gz"
     lgbm_model_path: Path = ROOT_DIR / "ml" / "models" / "model.txt"
     model_path: Path = ROOT_DIR / "ml" / "models" / "model.joblib"
     metrics_path: Path = ROOT_DIR / "ml" / "models" / "metrics.json"
