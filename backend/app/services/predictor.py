@@ -1,11 +1,15 @@
-"""ML layer (layer 1): loads the trained model and explains each prediction."""
+"""ML layer (layer 1): loads the trained model and explains each prediction.
+
+Prefers native LightGBM booster (ml/models/model.txt) so production / serverless
+deployments (e.g. Vercel) do not need scikit-learn, scipy, or joblib.
+Falls back to ml/models/model.joblib if model.txt is not present.
+"""
 from __future__ import annotations
 
 import json
 import threading
 from functools import lru_cache
 
-import joblib
 import numpy as np
 
 from features import FEATURE_NAMES, extract_features
@@ -14,14 +18,14 @@ from app.core.config import get_settings
 
 # Indonesian, human-readable explanation for each feature.
 FEATURE_LABELS: dict[str, str] = {
-    "url_length": "Panjang URL",
-    "hostname_length": "Panjang hostname",
-    "path_length": "Panjang path",
-    "query_length": "Panjang query string",
-    "num_path_segments": "Jumlah segmen path",
-    "num_dots": "Jumlah titik (.)",
+    "url_length": "Panjang alamat link",
+    "hostname_length": "Panjang nama situs",
+    "path_length": "Panjang jalur halaman",
+    "query_length": "Panjang parameter link",
+    "num_path_segments": "Jumlah bagian halaman",
+    "num_dots": "Jumlah tanda titik (.)",
     "num_hyphens": "Jumlah tanda hubung (-)",
-    "num_underscores": "Jumlah underscore (_)",
+    "num_underscores": "Jumlah garis bawah (_)",
     "num_slashes": "Jumlah garis miring (/)",
     "num_at": "Jumlah simbol @",
     "num_question": "Jumlah tanda tanya (?)",
@@ -29,35 +33,35 @@ FEATURE_LABELS: dict[str, str] = {
     "num_ampersand": "Jumlah simbol &",
     "num_percent": "Jumlah simbol %",
     "num_tilde": "Jumlah simbol ~",
-    "num_digits": "Jumlah digit angka",
-    "digit_ratio": "Rasio angka dalam URL",
-    "letter_ratio": "Rasio huruf dalam URL",
-    "special_char_ratio": "Rasio karakter spesial",
-    "entropy_url": "Keacakan karakter URL (entropi)",
-    "entropy_hostname": "Keacakan karakter hostname (entropi)",
+    "num_digits": "Jumlah angka di link",
+    "digit_ratio": "Porsi angka dalam link",
+    "letter_ratio": "Porsi huruf dalam link",
+    "special_char_ratio": "Porsi simbol khusus",
+    "entropy_url": "Keacakan karakter link",
+    "entropy_hostname": "Keacakan nama situs",
     "num_subdomains": "Jumlah subdomain",
     "domain_length": "Panjang nama domain",
-    "domain_has_digits": "Nama domain mengandung angka",
-    "domain_hyphens": "Tanda hubung di nama domain",
-    "tld_length": "Panjang TLD",
-    "is_suspicious_tld": "TLD mencurigakan",
-    "has_ip": "Host berupa alamat IP",
+    "domain_has_digits": "Domain mengandung angka",
+    "domain_hyphens": "Tanda hubung di domain",
+    "tld_length": "Panjang akhiran situs",
+    "is_suspicious_tld": "Akhiran situs mencurigakan",
+    "has_ip": "Alamat berupa angka IP",
     "has_port": "Port tidak standar",
     "is_https": "Menggunakan HTTPS",
-    "has_punycode": "Menggunakan punycode",
-    "is_shortener": "URL shortener",
-    "double_slash_in_path": "Pola // di path",
+    "has_punycode": "Karakter samaran (punycode)",
+    "is_shortener": "Link pemendek",
+    "double_slash_in_path": "Pola pengalihan // di link",
     "num_suspicious_keywords": "Kata kunci sensitif",
-    "brand_in_subdomain_or_path": "Nama brand di luar domain resmi",
-    "brand_typosquat": "Typosquatting brand",
-    "min_brand_distance": "Kemiripan dengan nama brand",
-    "longest_token": "Kata terpanjang dalam URL",
+    "brand_in_subdomain_or_path": "Nama merek di luar situs resmi",
+    "brand_typosquat": "Mirip nama merek terkenal",
+    "min_brand_distance": "Kemiripan dengan nama merek",
+    "longest_token": "Kata terpanjang di link",
     "avg_token_length": "Rata-rata panjang kata",
-    "max_consecutive_char": "Karakter berulang berturut-turut",
-    "has_suspicious_extension": "Ekstensi file berbahaya",
-    "has_encoded_chars": "Karakter ter-encode (%xx)",
-    "vowel_ratio_domain": "Rasio huruf vokal di domain",
-    "has_email_in_url": "Alamat email di URL",
+    "max_consecutive_char": "Huruf berulang berturut-turut",
+    "has_suspicious_extension": "Mengarah ke file berisiko",
+    "has_encoded_chars": "Karakter tersandi (%xx)",
+    "vowel_ratio_domain": "Porsi huruf vokal di domain",
+    "has_email_in_url": "Alamat email di dalam link",
 }
 
 _BINARY = {k for k in FEATURE_NAMES if k.startswith(("is_", "has_", "domain_has", "brand_")) or k in ("double_slash_in_path",)}
@@ -74,44 +78,57 @@ def _fmt(name: str, value: float) -> str:
 class Predictor:
     def __init__(self):
         s = get_settings()
-        bundle = joblib.load(s.model_path)
-        self.model = bundle["model"]
-        self.model_name: str = bundle.get("model_name", type(self.model).__name__)
-        self.feature_names: list[str] = bundle.get("feature_names", FEATURE_NAMES)
-        self.base_rate: float = bundle.get("base_rate", 0.5)
+        self.metrics = json.loads(s.metrics_path.read_text(encoding="utf-8")) if s.metrics_path.exists() else {}
         self._shap = None
         self._lock = threading.Lock()
-        self.metrics = json.loads(s.metrics_path.read_text(encoding="utf-8")) if s.metrics_path.exists() else {}
+        self._is_booster = False
 
-    # -- contributions (SHAP values in log-odds space) ------------------
+        if s.lgbm_model_path.exists():
+            import lightgbm as lgb
+
+            self.model = lgb.Booster(model_file=str(s.lgbm_model_path))
+            self._is_booster = True
+            self.model_name: str = self.metrics.get("best_model", "LightGBM")
+            self.feature_names: list[str] = self.metrics.get("features", [f for f in FEATURE_NAMES if f != "is_https"])
+        else:
+            import joblib
+
+            bundle = joblib.load(s.model_path)
+            self.model = bundle["model"]
+            self.model_name = bundle.get("model_name", type(self.model).__name__)
+            self.feature_names = bundle.get("feature_names", FEATURE_NAMES)
+
     def _contributions(self, X: np.ndarray) -> np.ndarray | None:
         m = self.model
         try:
-            if hasattr(m, "get_booster"):  # XGBoost: native TreeSHAP
+            if self._is_booster:
+                return np.asarray(m.predict(X, pred_contrib=True))[:, :-1]
+            if hasattr(m, "get_booster"):
                 import xgboost as xgb
 
                 return m.get_booster().predict(xgb.DMatrix(X, feature_names=self.feature_names), pred_contribs=True)[:, :-1]
-            if type(m).__name__.startswith("LGBM"):  # LightGBM: native TreeSHAP
+            if type(m).__name__.startswith("LGBM"):
                 return m.predict(X, pred_contrib=True)[:, :-1]
-            if hasattr(m, "coef_"):  # linear model (possibly in a pipeline)
+            if hasattr(m, "coef_"):
                 return (X - getattr(self, "_mean", 0)) * m.coef_[0]
             with self._lock:
                 if self._shap is None:
                     import shap
 
                     self._shap = shap.TreeExplainer(m)
-            vals = self._shap.shap_values(X)
-            vals = np.asarray(vals)
-            if vals.ndim == 3:  # (n, features, classes)
-                vals = vals[..., 1]
-            return vals
-        except Exception:  # noqa: BLE001 - explanation is a nice-to-have
+            vals = np.asarray(self._shap.shap_values(X))
+            return vals[..., 1] if vals.ndim == 3 else vals
+        except Exception:  # noqa: BLE001
             return None
 
     def predict(self, url: str, top_k: int = 6) -> dict:
         feats = extract_features(url)
         X = np.array([[feats[k] for k in self.feature_names]], dtype=float)
-        proba = float(self.model.predict_proba(X)[0, 1])
+        if self._is_booster:
+            proba = float(self.model.predict(X)[0])
+        else:
+            proba = float(self.model.predict_proba(X)[0, 1])
+
         contrib = self._contributions(X)
         explanation = []
         if contrib is not None:
@@ -148,4 +165,5 @@ def get_predictor() -> Predictor:
 
 @lru_cache
 def model_available() -> bool:
-    return get_settings().model_path.exists()
+    s = get_settings()
+    return s.lgbm_model_path.exists() or s.model_path.exists()

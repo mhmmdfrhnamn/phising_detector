@@ -1,0 +1,13 @@
+# Full development, ML training, notebook, and testing dependencies
+-r requirements.txt
+pandas
+scikit-learn
+xgboost
+shap
+joblib
+matplotlib
+seaborn
+pytest
+jupyter
+nbconvert
+python-docx
