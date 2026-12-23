@@ -5,10 +5,10 @@ interface Props {
   label: Label
 }
 
-const COLORS: Record<Label, { stroke: string; text: string; glow: string }> = {
-  safe: { stroke: '#10b981', text: 'text-emerald-400', glow: 'drop-shadow(0 0 12px rgba(16,185,129,0.45))' },
-  suspicious: { stroke: '#f59e0b', text: 'text-amber-400', glow: 'drop-shadow(0 0 12px rgba(245,158,11,0.45))' },
-  phishing: { stroke: '#ef4444', text: 'text-rose-400', glow: 'drop-shadow(0 0 12px rgba(239,68,68,0.5))' },
+const COLORS: Record<Label, { stroke: string; text: string }> = {
+  safe: { stroke: '#4CAF4F', text: 'text-[#2E7D31]' },
+  suspicious: { stroke: '#F59E0B', text: 'text-amber-600' },
+  phishing: { stroke: '#E53835', text: 'text-rose-600' },
 }
 
 export function RiskGauge({ score, label }: Props) {
@@ -27,7 +27,7 @@ export function RiskGauge({ score, label }: Props) {
           cy="80"
           r={r}
           fill="none"
-          stroke="#1e293b"
+          stroke="#E5EAF0"
           strokeWidth="12"
           strokeDasharray={`${arc} ${c}`}
           strokeLinecap="round"
@@ -41,12 +41,12 @@ export function RiskGauge({ score, label }: Props) {
           strokeWidth="12"
           strokeDasharray={`${filled} ${c}`}
           strokeLinecap="round"
-          style={{ filter: palette.glow, transition: 'stroke-dasharray 0.7s ease-out' }}
+          style={{ transition: 'stroke-dasharray 0.7s ease-out' }}
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center pt-2">
         <span className={`text-4xl font-bold tracking-tight ${palette.text}`}>{clamped}</span>
-        <span className="text-xs uppercase tracking-widest text-slate-400 mt-0.5">Skor Risiko</span>
+        <span className="text-[11px] uppercase tracking-wider text-ink-light font-medium mt-0.5">Tingkat Risiko</span>
       </div>
     </div>
   )

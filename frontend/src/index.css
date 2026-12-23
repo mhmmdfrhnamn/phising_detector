@@ -4,13 +4,16 @@
 
 @layer base {
   body {
-    background-image:
-      radial-gradient(circle at 15% 0%, rgba(99, 102, 241, 0.14), transparent 40%),
-      radial-gradient(circle at 85% 10%, rgba(16, 185, 129, 0.08), transparent 35%);
+    background-color: #ffffff;
+    color: #4D4D4D;
     min-height: 100vh;
   }
 }
 
-.glass-card {
-  @apply bg-slate-900/75 border border-slate-800/90 backdrop-blur-md rounded-2xl shadow-xl shadow-black/25;
+.nex-card {
+  @apply bg-white border border-slate-200/90 rounded-xl shadow-card;
+}
+
+.nex-btn-primary {
+  @apply bg-brand hover:bg-brand-hover text-white font-medium rounded-md transition shadow-sm;
 }

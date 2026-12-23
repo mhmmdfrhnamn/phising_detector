@@ -3,17 +3,17 @@ import type { Label } from '../lib/api'
 
 const STYLES: Record<Label, { cls: string; text: string; Icon: typeof ShieldCheck }> = {
   safe: {
-    cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+    cls: 'bg-[#E8F5E9] text-[#2E7D31] border-[#C8E6C9]',
     text: 'AMAN',
     Icon: ShieldCheck,
   },
   suspicious: {
-    cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+    cls: 'bg-amber-50 text-amber-700 border-amber-200',
     text: 'MENCURIGAKAN',
     Icon: AlertTriangle,
   },
   phishing: {
-    cls: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+    cls: 'bg-rose-50 text-rose-700 border-rose-200',
     text: 'PHISHING',
     Icon: ShieldAlert,
   },

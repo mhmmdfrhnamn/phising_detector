@@ -35,125 +35,125 @@ export function BatchPage() {
     const blob = new Blob([sample], { type: 'text/csv;charset=utf-8;' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
-    a.download = 'sample_urls.csv'
+    a.download = 'contoh_daftar_link.csv'
     a.click()
   }
 
   function exportResults() {
     if (!data) return
     const rows = [
-      ['url', 'domain', 'label', 'risk_score', 'ml_probability'],
+      ['url', 'domain', 'status', 'skor_risiko', 'keyakinan_ai'],
       ...data.results.map((r) => [r.url, r.domain, r.label, String(r.risk_score), String(r.ml_probability)]),
     ]
     const csv = rows.map((r) => r.map((v) => `"${v.replace(/"/g, '""')}"`).join(',')).join('\n')
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
     const a = document.createElement('a')
     a.href = URL.createObjectURL(blob)
-    a.download = 'phishguard_batch_results.csv'
+    a.download = 'hasil_cek_link_phishguard.csv'
     a.click()
   }
 
   return (
     <div className="space-y-6">
-      <div className="glass-card p-6 sm:p-8 space-y-5">
+      <div className="nex-card p-6 sm:p-8 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl font-bold text-white flex items-center gap-2">
-              <FileSpreadsheet className="w-5 h-5 text-indigo-400" />
-              Batch Scan URL (CSV / TXT)
+            <h1 className="text-2xl font-semibold text-charcoal flex items-center gap-2">
+              <FileSpreadsheet className="w-5 h-5 text-brand" />
+              Periksa Banyak Link Sekaligus
             </h1>
-            <p className="text-sm text-slate-400 mt-1">
-              Upload file CSV (kolom <code className="font-mono text-slate-300">url</code>) atau TXT (1 URL per baris),
-              maksimal 500 URL per batch.
+            <p className="text-sm text-ink-muted mt-1">
+              Punya banyak link yang ingin dicek? Unggah file daftar link (CSV atau TXT, maksimal 500 link sekali
+              unggah).
             </p>
           </div>
           <button
             onClick={downloadSample}
-            className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 flex items-center gap-2 transition"
+            className="px-4 py-2 rounded-md bg-silver hover:bg-slate-200/70 border border-slate-200 text-xs font-medium text-charcoal flex items-center gap-2 transition"
           >
-            <Download className="w-4 h-4" />
-            Download Contoh CSV
+            <Download className="w-4 h-4 text-brand" />
+            Unduh Contoh File
           </button>
         </div>
 
-        <label className="block border-2 border-dashed border-slate-700 hover:border-indigo-500/70 rounded-2xl p-8 text-center cursor-pointer transition bg-slate-950/40">
+        <label className="block border-2 border-dashed border-slate-300 hover:border-brand rounded-xl p-10 text-center cursor-pointer transition bg-silver/70">
           <input type="file" accept=".csv,.txt" onChange={onFileChange} className="hidden" />
-          <Upload className="w-8 h-8 text-indigo-400 mx-auto mb-2" />
-          <p className="text-sm font-medium text-slate-200">
-            {file ? file.name : 'Klik untuk memilih file CSV atau TXT'}
+          <Upload className="w-8 h-8 text-brand mx-auto mb-2" />
+          <p className="text-sm font-medium text-charcoal">
+            {file ? file.name : 'Klik di sini untuk memilih file CSV atau TXT'}
           </p>
-          <p className="text-xs text-slate-500 mt-1">
-            {file ? `${(file.size / 1024).toFixed(1)} KB siap dipindai` : 'Format didukung: .csv, .txt'}
+          <p className="text-xs text-ink-light mt-1">
+            {file ? `${(file.size / 1024).toFixed(1)} KB siap diperiksa` : 'Satu link per baris, maksimal 500 link'}
           </p>
         </label>
 
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <label className="inline-flex items-center gap-2 text-xs text-slate-400 cursor-pointer">
+          <label className="inline-flex items-center gap-2 text-xs text-ink-muted cursor-pointer">
             <input
               type="checkbox"
               checked={deepScan}
               onChange={(e) => setDeepScan(e.target.checked)}
-              className="rounded border-slate-700 bg-slate-900 text-indigo-500"
+              className="rounded border-slate-300 text-brand focus:ring-brand"
             />
-            Aktifkan Deep Scan (WHOIS/DNS/SSL — lebih lambat untuk banyak URL)
+            Periksa lebih lengkap (cek usia situs & koneksi — sedikit lebih lama untuk banyak link)
           </label>
 
           <button
             onClick={handleRun}
             disabled={!file || loading}
-            className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-semibold text-sm flex items-center gap-2 transition"
+            className="nex-btn-primary px-5 py-2.5 text-sm flex items-center gap-2 disabled:opacity-50"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
-            {loading ? 'Memindai...' : 'Mulai Batch Scan'}
+            {loading ? 'Sedang memeriksa...' : 'Mulai Periksa'}
           </button>
         </div>
 
         {error && (
-          <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-sm">{error}</div>
+          <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-sm">{error}</div>
         )}
       </div>
 
       {data && (
         <div className="space-y-4">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <SummaryBox label="Total URL" value={data.total} cls="text-white" />
-            <SummaryBox label="Aman" value={data.summary.safe} cls="text-emerald-400" />
-            <SummaryBox label="Mencurigakan" value={data.summary.suspicious} cls="text-amber-400" />
-            <SummaryBox label="Phishing" value={data.summary.phishing} cls="text-rose-400" />
+            <SummaryBox label="Total Link" value={data.total} cls="text-charcoal" />
+            <SummaryBox label="Aman" value={data.summary.safe} cls="text-[#2E7D31]" />
+            <SummaryBox label="Mencurigakan" value={data.summary.suspicious} cls="text-amber-600" />
+            <SummaryBox label="Penipuan (Phishing)" value={data.summary.phishing} cls="text-rose-600" />
           </div>
 
-          <div className="glass-card overflow-hidden">
-            <div className="p-4 border-b border-slate-800 flex items-center justify-between">
-              <h2 className="font-semibold text-sm text-slate-200">Hasil Batch Scan</h2>
+          <div className="nex-card overflow-hidden">
+            <div className="p-4 border-b border-slate-200 flex items-center justify-between">
+              <h2 className="font-semibold text-sm text-charcoal">Hasil Pemeriksaan</h2>
               <button
                 onClick={exportResults}
-                className="px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 text-xs font-medium flex items-center gap-1.5"
+                className="px-3 py-1.5 rounded-md bg-brand-tint hover:bg-[#C8E6C9] text-brand-dark text-xs font-medium flex items-center gap-1.5 transition"
               >
                 <Download className="w-3.5 h-3.5" />
-                Export CSV
+                Simpan Hasil (CSV)
               </button>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-left">
-                <thead className="text-xs uppercase text-slate-400 bg-slate-950/60">
+                <thead className="text-xs uppercase text-ink-muted bg-silver">
                   <tr>
-                    <th className="px-4 py-3">URL</th>
+                    <th className="px-4 py-3">Alamat Link</th>
                     <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3">Skor</th>
-                    <th className="px-4 py-3">ML Prob</th>
+                    <th className="px-4 py-3">Tingkat Risiko</th>
+                    <th className="px-4 py-3">Keyakinan AI</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/80">
+                <tbody className="divide-y divide-slate-100">
                   {data.results.map((r, i) => (
-                    <tr key={i} className="hover:bg-slate-800/40">
-                      <td className="px-4 py-3 font-mono text-xs text-slate-200 max-w-md truncate" title={r.url}>
+                    <tr key={i} className="hover:bg-silver/60">
+                      <td className="px-4 py-3 font-mono text-xs text-charcoal max-w-md truncate" title={r.url}>
                         {r.url}
                       </td>
                       <td className="px-4 py-3">
                         <LabelBadge label={r.label} />
                       </td>
-                      <td className="px-4 py-3 font-mono font-semibold text-slate-100">{r.risk_score}/100</td>
-                      <td className="px-4 py-3 font-mono text-slate-400">{(r.ml_probability * 100).toFixed(1)}%</td>
+                      <td className="px-4 py-3 font-mono font-semibold text-charcoal">{r.risk_score}/100</td>
+                      <td className="px-4 py-3 font-mono text-ink-muted">{(r.ml_probability * 100).toFixed(0)}%</td>
                     </tr>
                   ))}
                 </tbody>
@@ -168,8 +168,8 @@ export function BatchPage() {
 
 function SummaryBox({ label, value, cls }: { label: string; value: number; cls: string }) {
   return (
-    <div className="glass-card p-4">
-      <div className="text-xs text-slate-400">{label}</div>
+    <div className="nex-card p-5">
+      <div className="text-xs text-ink-muted">{label}</div>
       <div className={`text-2xl font-bold mt-1 ${cls}`}>{value}</div>
     </div>
   )
