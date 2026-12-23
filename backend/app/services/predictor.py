@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import threading
 from functools import lru_cache
+from typing import Any
 
 import numpy as np
 
@@ -83,6 +84,7 @@ class Predictor:
         self._lock = threading.Lock()
         self._is_booster = False
 
+        self.model: Any = None
         if s.lgbm_model_path.exists():
             import lightgbm as lgb
 
@@ -108,7 +110,7 @@ class Predictor:
 
                 return m.get_booster().predict(xgb.DMatrix(X, feature_names=self.feature_names), pred_contribs=True)[:, :-1]
             if type(m).__name__.startswith("LGBM"):
-                return m.predict(X, pred_contrib=True)[:, :-1]
+                return np.asarray(m.predict(X, pred_contrib=True))[:, :-1]
             if hasattr(m, "coef_"):
                 return (X - getattr(self, "_mean", 0)) * m.coef_[0]
             with self._lock:
@@ -125,9 +127,9 @@ class Predictor:
         feats = extract_features(url)
         X = np.array([[feats[k] for k in self.feature_names]], dtype=float)
         if self._is_booster:
-            proba = float(self.model.predict(X)[0])
+            proba = float(np.asarray(self.model.predict(X)).ravel()[0])
         else:
-            proba = float(self.model.predict_proba(X)[0, 1])
+            proba = float(np.asarray(self.model.predict_proba(X))[0, 1])
 
         contrib = self._contributions(X)
         explanation = []
