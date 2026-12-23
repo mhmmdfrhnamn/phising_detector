@@ -4,8 +4,12 @@ services:
     container_name: phishguard
     ports:
       - "8000:8000"
+    environment:
+      - PORT=8000
+      - DATABASE_URL=sqlite:////app/backend/phishguard.db
     env_file:
-      - .env
+      - path: .env
+        required: false
     volumes:
       - ./backend/phishguard.db:/app/backend/phishguard.db
     restart: unless-stopped
