@@ -36,15 +36,17 @@
 
 ---
 
-## Bagian 4 – Muhammad Farhan Amien (2023020100042) | Slide 9–11 + Live Demo (~3 menit)
+## Bagian 4 – Muhammad Farhan Amien (2023020100042) | Slide 9–12 + Live Demo (~3,5 menit)
 
-- **Slide 9 (Fitur & Desain Ramah Pengguna):**
-  > "Terima kasih Dani. Pada tampilan web, kami sengaja menggunakan desain minimalis terang dengan logo khusus PhishGuard dan bahasa yang sederhana agar pengguna awam langsung paham tanpa bingung istilah teknis. Fiturnya ada Cek Link, Cek Banyak Link hingga 500 link, Riwayat, Ringkasan grafik, Info Sistem, dan ekstensi Chrome."
-- **Slide 10 (Live Demo – Share Screen Aplikasi PhishGuard):**
+- **Slide 9 (Konsep Cyber Security pada PhishGuard):**
+  > "Terima kasih Dani. Sebelum masuk ke demo, saya ingin merangkum keterkaitan PhishGuard dengan materi Cyber Security. Pertama, sistem ini memutus serangan *Social Engineering* atau *MITRE ATT&CK T1566 (Phishing)* di tahap awal sebelum korban menyerahkan data. Kedua, kami menerapkan *Defense-in-Depth* lewat 3 lapis deteksi. Ketiga, kami memakai *Static Analysis* agar pemeriksaan aman tanpa membuka situs berbahaya. Keempat, sistem mendeteksi teknik penyamaran penyerang seperti *typosquatting*, *IDN Homograph*, dan penyalahgunaan situs publik. Kelima, pengecekan DNS, umur domain WHOIS, dan sertifikat SSL/TLS. Dan terakhir, kami menjaga *Confidentiality* pada *CIA Triad* sekaligus mengedukasi faktor manusia lewat penjelasan alasan yang mudah dipahami."
+- **Slide 10 (Fitur & Desain Ramah Pengguna):**
+  > "Pada tampilan web, kami sengaja menggunakan desain minimalis terang dengan logo khusus PhishGuard dan bahasa yang sederhana agar pengguna awam langsung paham tanpa bingung istilah teknis. Fiturnya ada Cek Link, Cek Banyak Link hingga 500 link, Riwayat, Ringkasan grafik, Info Sistem, dan ekstensi Chrome."
+- **Slide 11 (Live Demo – Share Screen Aplikasi PhishGuard):**
   1. Buka web PhishGuard (link Vercel atau `http://127.0.0.1:8000`).
   2. Klik contoh **KlikBCA (Aman)** → tunjukkan hasil **AMAN**, kotak saran, dan informasi situs.
   3. Klik contoh **Link Palsu PayPal** → tunjukkan hasil **PHISHING (100/100)**, kotak peringatan, daftar alasan *typosquatting*, dan grafik pola paling berpengaruh.
   4. Pindah ke tab **Cek Banyak Link** → unduh contoh CSV, unggah, klik **Mulai Periksa** → tunjukkan hasil massal.
   5. Tunjukkan sekilas tab **Riwayat**, **Ringkasan**, dan **Info Sistem** (+ ikon Chrome Extension jika terpasang).
-- **Slide 11 (Kesimpulan & Penutup):**
+- **Slide 12 (Kesimpulan & Penutup):**
   > "Kesimpulannya, PhishGuard berhasil dibangun secara utuh dengan deteksi 3 lapis yang akurat, transparan, dan mudah digunakan masyarakat umum. Sekian presentasi dari kelompok kami, kurang lebihnya mohon maaf. Wassalamu'alaikum warahmatullahi wabarakatuh."
