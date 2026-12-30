@@ -1,15 +1,21 @@
 # Laporan Proyek UAS – PhishGuard (Pendeteksi Link Phishing)
 
 **Mata Kuliah:** Cyber Security (TI-7C&D)  
+**Kelompok:** Kelompok 2  
 **Tugas:** Opsi 2 – Sistem Deteksi URL Phishing  
 **Periode Pengerjaan:** 19 – 30 Desember 2026  
 **Repository GitHub:** https://github.com/mhmmdfrhnamn/phising_detector  
 
-**Anggota Kelompok:**
-1. Muhammad Farhan Amien (2023020100042)
-2. M Erico Febriyan (2023020100055)
-3. Ach. Dani (2023020100074)
-4. Rafendi (2023020100014)
+**Anggota Kelompok 2:**
+1. Ach. Taufik (2023020100010)
+2. Ach. Deny Ghasmal Fuadi (2023020100029)
+3. M. Farhan Amien (2023020100042)
+4. Rafendi (2023020100114)
+5. M. Erico Febrian (2023020100055)
+6. Ach. Dani (2023020100074)
+7. Amir Rozy (2023020100072)
+8. Zaiful Bahri (2023020100080)
+9. Imron
 
 ---
 
